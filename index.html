@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Simple Photobooth</title>
+  <style>
+    body { text-align: center; font-family: Arial; }
+    video, canvas { width: 300px; height: 200px; margin: 10px; }
+    #countdown { font-size: 40px; color: red; }
+  </style>
+</head>
+<body>
+
+<h1>Photobooth</h1>
+
+<video id="video" autoplay></video>
+<br>
+<div id="countdown"></div>
+<br>
+<button onclick="startPhoto()">Take 3 Photos</button>
+<br>
+<canvas id="photo1"></canvas>
+<canvas id="photo2"></canvas>
+<canvas id="photo3"></canvas>
+
+<script>
+const video = document.getElementById('video');
+navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => video.srcObject = stream);
+
+function startPhoto() {
+  let count = 3;
+  let photoNumber = 1;
+
+  function takePhoto() {
+    if (photoNumber > 3) return;
+
+    document.getElementById("countdown").innerText = count;
+
+    let timer = setInterval(() => {
+      count--;
+      document.getElementById("countdown").innerText = count;
+
+      if (count === 0) {
+        clearInterval(timer);
+
+        let canvas = document.getElementById("photo" + photoNumber);
+        let context = canvas.getContext("2d");
+        context.drawImage(video, 0, 0, 300, 200);
+
+        photoNumber++;
+        count = 3;
+
+        setTimeout(takePhoto, 1000);
+      }
+    }, 1000);
+  }
+
+  takePhoto();
+}
+</script>
+
+</body>
+</html>
